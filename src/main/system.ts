@@ -82,7 +82,7 @@ export function setAutoStart(enabled: boolean) {
     return;
   }
   // Linux: XDG autostart entry.
-  const file = path.join(os.homedir(), '.config/autostart/asia-desk-reminder.desktop');
+  const file = path.join(os.homedir(), '.config/autostart/wakeup.desktop');
   if (!enabled) {
     fs.rmSync(file, { force: true });
     return;
@@ -93,11 +93,11 @@ export function setAutoStart(enabled: boolean) {
       ? `"${process.execPath}"`
       : `"${process.execPath}" "${app.getAppPath()}"`;
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=Asia Desk Reminder\nExec=${exec} --hidden\nX-GNOME-Autostart-enabled=true\n`);
+  fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=WakeUp\nExec=${exec} --hidden\nX-GNOME-Autostart-enabled=true\n`);
 }
 
 interface ExportFile {
-  app: 'asia-desk-reminder';
+  app: 'wakeup';
   version: 1;
   exportedAt: string;
   reminders: Reminder[];
@@ -107,12 +107,12 @@ interface ExportFile {
 export async function exportData(d: AppData): Promise<string | null> {
   const res = await dialog.showSaveDialog({
     title: 'Export reminders',
-    defaultPath: `asia-desk-reminders-${new Date().toISOString().slice(0, 10)}.json`,
+    defaultPath: `wakeup-reminders-${new Date().toISOString().slice(0, 10)}.json`,
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
   if (res.canceled || !res.filePath) return null;
   const payload: ExportFile = {
-    app: 'asia-desk-reminder',
+    app: 'wakeup',
     version: 1,
     exportedAt: new Date().toISOString(),
     reminders: d.reminders,

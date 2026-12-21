@@ -1,4 +1,4 @@
-# Asia Desk Reminder
+# WakeUp
 
 A lightweight, always-on desktop reminder app for a sales trader covering Asian markets. It lives in the system tray, and when a reminder is due it shows an **always-on-top popup in front of every other application**. The popup stays until you press **Done** or **Snooze**.
 
@@ -74,9 +74,9 @@ tests/               vitest
 - Open popups and snoozes are saved to disk, so they come back after a crash or restart.
 
 **Data** is stored in one JSON file under the OS app-data folder (the exact path is shown in Settings → Data):
-- Windows: `%APPDATA%\Asia Desk Reminder\asia-desk-data.json`
-- macOS: `~/Library/Application Support/Asia Desk Reminder/`
-- Linux: `~/.config/Asia Desk Reminder/`
+- Windows: `%APPDATA%\WakeUp\wakeup-data.json`
+- macOS: `~/Library/Application Support/WakeUp/`
+- Linux: `~/.config/WakeUp/`
 
 Custom sound files are copied into a `sounds/` folder next to it. Set `ADR_DATA_DIR=/some/folder` to use a portable or test data folder.
 
@@ -105,4 +105,4 @@ Edit or delete them freely. Market holidays are not modelled: switch a reminder 
 
 - **Windows:** the tray icon may start in the overflow (^) area. Drag it onto the taskbar so it is always visible. Launch at login uses the standard Run registry entry and starts hidden.
 - **macOS:** listed system sounds are the `/System/Library/Sounds` set, played via `afplay`. Launch at login uses Login Items.
-- **Linux:** launch at login writes `~/.config/autostart/asia-desk-reminder.desktop`. Tray support depends on the desktop environment (GNOME needs the AppIndicator extension).
+- **Linux:** launch at login writes `~/.config/autostart/wakeup.desktop`. Tray support depends on the desktop environment (GNOME needs the AppIndicator extension).

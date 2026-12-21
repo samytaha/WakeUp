@@ -67,7 +67,7 @@ export function MainApp() {
       <header className="titlebar">
         <div className="brand">
           <img src="./icon.svg" alt="" width={20} height={20} />
-          <span>Asia Desk</span>
+          <span>WakeUp</span>
         </div>
         <MarketClocks now={now} />
         <div className="titlebar-actions">

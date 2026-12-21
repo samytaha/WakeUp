@@ -72,7 +72,7 @@ export class Store {
   private listeners = new Set<Listener>();
 
   constructor() {
-    this.file = path.join(app.getPath('userData'), 'asia-desk-data.json');
+    this.file = path.join(app.getPath('userData'), 'wakeup-data.json');
     this.data = this.load();
   }
 

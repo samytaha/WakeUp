@@ -1,10 +1,10 @@
 {
-  "name": "asia-desk-reminder",
-  "productName": "Asia Desk Reminder",
+  "name": "wakeup",
+  "productName": "WakeUp",
   "version": "1.0.0",
-  "description": "Always-on desktop reminders for an Asia sales-trading desk",
+  "description": "WakeUp – always-on desktop reminders for an Asia sales-trading desk",
   "main": "dist/main/main.js",
-  "author": "Asia Desk",
+  "author": "WakeUp",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -20,8 +20,8 @@
     "dist:linux": "npm run build && electron-builder --linux"
   },
   "build": {
-    "appId": "com.asiadesk.reminder",
-    "productName": "Asia Desk Reminder",
+    "appId": "com.wakeup.app",
+    "productName": "WakeUp",
     "files": [
       "dist/**",
       "assets/**",

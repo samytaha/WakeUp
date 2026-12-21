@@ -12,7 +12,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('lang', 'en-GB');
 // Optional portable / test data folder.
 if (process.env.ADR_DATA_DIR) app.setPath('userData', process.env.ADR_DATA_DIR);
-if (process.platform === 'win32') app.setAppUserModelId('com.asiadesk.reminder');
+if (process.platform === 'win32') app.setAppUserModelId('com.wakeup.app');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -29,7 +29,7 @@ function boot() {
     if (store.data.settings.trayHintShown) return;
     store.update((d) => void (d.settings.trayHintShown = true));
     if (Notification.isSupported()) {
-      new Notification({ title: 'Asia Desk Reminder is still running', body: 'Reminders keep firing. Open it again from the tray icon.' }).show();
+      new Notification({ title: 'WakeUp is still running', body: 'Reminders keep firing. Open it again from the tray icon.' }).show();
     }
   });
   const scheduler = new Scheduler(store, () => popups.sync(store.data));
@@ -50,13 +50,13 @@ function boot() {
     const fmt = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const muted = d.mutedUntil && d.mutedUntil > now;
     const nextLabel = up ? `Next: ${fmt(up.at)}  ${up.reminder.title}` : 'No upcoming reminders';
-    tray.setToolTip(`Asia Desk Reminder${muted ? ` – muted until ${fmt(d.mutedUntil!)}` : ''}\n${nextLabel}`.slice(0, 127));
+    tray.setToolTip(`WakeUp${muted ? ` – muted until ${fmt(d.mutedUntil!)}` : ''}\n${nextLabel}`.slice(0, 127));
     const showing = d.pending.filter((p) => p.state === 'showing').length;
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: nextLabel.slice(0, 70), enabled: false },
         { type: 'separator' },
-        { label: 'Open Asia Desk Reminder', click: () => mainWindow.show() },
+        { label: 'Open WakeUp', click: () => mainWindow.show() },
         { label: 'New reminder…', accelerator: process.platform === 'linux' ? undefined : d.settings.globalShortcut, click: openNew },
         { type: 'separator' },
         muted
