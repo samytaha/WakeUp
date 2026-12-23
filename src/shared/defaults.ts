@@ -9,6 +9,10 @@ export const BUILTIN_TAGS: Tag[] = [
   { id: 'sg', label: 'Singapore', flag: 'SG', timezone: 'Asia/Singapore', builtin: true },
   { id: 'au', label: 'Australia', flag: 'AU', timezone: 'Australia/Sydney', builtin: true },
   { id: 'in', label: 'India', flag: 'IN', timezone: 'Asia/Kolkata', builtin: true },
+  { id: 'nz', label: 'New Zealand', flag: 'NZ', timezone: 'Pacific/Auckland', builtin: true },
+  { id: 'my', label: 'Malaysia', flag: 'MY', timezone: 'Asia/Kuala_Lumpur', builtin: true },
+  { id: 'id', label: 'Indonesia', flag: 'ID', timezone: 'Asia/Jakarta', builtin: true },
+  { id: 'th', label: 'Thailand', flag: 'TH', timezone: 'Asia/Bangkok', builtin: true },
   { id: 'asia', label: 'Asia / Multi', flag: 'ASIA', builtin: true },
 ];
 
@@ -125,4 +129,8 @@ export const ZONE_LABELS: Record<string, string> = {
   'Asia/Singapore': 'Singapore',
   'Australia/Sydney': 'Sydney',
   'Asia/Kolkata': 'Mumbai',
+  'Pacific/Auckland': 'Auckland',
+  'Asia/Kuala_Lumpur': 'Kuala Lumpur',
+  'Asia/Jakarta': 'Jakarta',
+  'Asia/Bangkok': 'Bangkok',
 };

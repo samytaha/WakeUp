@@ -40,3 +40,15 @@ describe('occurrencesBetween', () => {
     expect(nextOccurrence({ ...r, enabled: false }, after)).toBeNull();
   });
 });
+
+describe('new markets', () => {
+  it('handles Auckland daylight saving (NZDT +13 in January)', () => {
+    expect(iso(zonedToEpoch(2027, 1, 11, 10, 0, 'Pacific/Auckland'))).toBe('2027-01-10T21:00:00.000Z');
+    expect(iso(zonedToEpoch(2027, 7, 12, 10, 0, 'Pacific/Auckland'))).toBe('2027-07-11T22:00:00.000Z');
+  });
+  it('converts Jakarta / Bangkok (+7) and Kuala Lumpur (+8)', () => {
+    expect(iso(zonedToEpoch(2026, 12, 23, 9, 0, 'Asia/Jakarta'))).toBe('2026-12-23T02:00:00.000Z');
+    expect(iso(zonedToEpoch(2026, 12, 23, 9, 30, 'Asia/Bangkok'))).toBe('2026-12-23T02:30:00.000Z');
+    expect(iso(zonedToEpoch(2026, 12, 23, 9, 0, 'Asia/Kuala_Lumpur'))).toBe('2026-12-23T01:00:00.000Z');
+  });
+});

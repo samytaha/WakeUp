@@ -3,7 +3,7 @@
 export type Urgency = 'low' | 'medium' | 'high';
 
 /** Built-in flag artwork available for tags (rendered as inline SVG – emoji flags don't render on Windows). */
-export type FlagCode = 'JP' | 'KR' | 'CN' | 'HK' | 'TW' | 'SG' | 'AU' | 'IN' | 'ASIA';
+export type FlagCode = 'JP' | 'KR' | 'CN' | 'HK' | 'TW' | 'SG' | 'AU' | 'IN' | 'NZ' | 'MY' | 'ID' | 'TH' | 'ASIA';
 
 export type BuiltinSound = 'chime' | 'bell' | 'pulse' | 'alarm';
 

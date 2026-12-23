@@ -22,6 +22,22 @@ function Trigram({ x, y, rot }: { x: number; y: number; rot: number }) {
   );
 }
 
+function UnionJack({ uid }: { uid: string }) {
+  return (
+    <>
+      <clipPath id={uid}>
+        <rect width="15" height="10" />
+      </clipPath>
+      <g clipPath={`url(#${uid})`}>
+        <path d="M0 0 L15 10 M15 0 L0 10" stroke="#fff" strokeWidth="2" />
+        <path d="M0 0 L15 10 M15 0 L0 10" stroke="#c8102e" strokeWidth="0.7" />
+        <path d="M7.5 0 V10 M0 5 H15" stroke="#fff" strokeWidth="3.3" />
+        <path d="M7.5 0 V10 M0 5 H15" stroke="#c8102e" strokeWidth="2" />
+      </g>
+    </>
+  );
+}
+
 function FlagArt({ code, uid }: { code: FlagCode; uid: string }) {
   switch (code) {
     case 'JP':
@@ -95,15 +111,7 @@ function FlagArt({ code, uid }: { code: FlagCode; uid: string }) {
       return (
         <>
           <rect width="30" height="20" fill="#012169" />
-          <clipPath id={uid}>
-            <rect width="15" height="10" />
-          </clipPath>
-          <g clipPath={`url(#${uid})`}>
-            <path d="M0 0 L15 10 M15 0 L0 10" stroke="#fff" strokeWidth="2" />
-            <path d="M0 0 L15 10 M15 0 L0 10" stroke="#c8102e" strokeWidth="0.7" />
-            <path d="M7.5 0 V10 M0 5 H15" stroke="#fff" strokeWidth="3.3" />
-            <path d="M7.5 0 V10 M0 5 H15" stroke="#c8102e" strokeWidth="2" />
-          </g>
+          <UnionJack uid={uid} />
           <polygon points={star(7.5, 15, 2.6, 7, 0.45)} fill="#fff" />
           <polygon points={star(22.5, 16.5, 1.2, 7, 0.45)} fill="#fff" />
           <polygon points={star(18.5, 9, 1.1, 7, 0.45)} fill="#fff" />
@@ -123,6 +131,51 @@ function FlagArt({ code, uid }: { code: FlagCode; uid: string }) {
             <line key={i} x1="15" y1="7.6" x2="15" y2="12.4" stroke="#000080" strokeWidth="0.2" transform={`rotate(${i * 15} 15 10)`} />
           ))}
           <circle cx="15" cy="10" r="0.6" fill="#000080" />
+        </>
+      );
+    case 'NZ':
+      return (
+        <>
+          <rect width="30" height="20" fill="#012169" />
+          <UnionJack uid={uid} />
+          {[
+            [22.5, 16, 1.5],
+            [19.6, 9, 1.3],
+            [22.5, 4.2, 1.3],
+            [25.6, 7.8, 1.15],
+          ].map(([x, y, r]) => (
+            <polygon key={`${x}${y}`} points={star(x, y, r)} fill="#c8102e" stroke="#fff" strokeWidth="0.4" />
+          ))}
+        </>
+      );
+    case 'MY': {
+      const h = 20 / 14;
+      return (
+        <>
+          <rect width="30" height="20" fill="#fff" />
+          {Array.from({ length: 7 }, (_, i) => (
+            <rect key={i} y={i * 2 * h} width="30" height={h} fill="#cc0001" />
+          ))}
+          <rect width="15" height={8 * h} fill="#010066" />
+          <circle cx="5.6" cy="5.7" r="3.9" fill="#fc0" />
+          <circle cx="6.7" cy="5.7" r="3.3" fill="#010066" />
+          <polygon points={star(11, 5.7, 2.6, 14, 0.45)} fill="#fc0" />
+        </>
+      );
+    }
+    case 'ID':
+      return (
+        <>
+          <rect width="30" height="20" fill="#fff" />
+          <rect width="30" height="10" fill="#ce1126" />
+        </>
+      );
+    case 'TH':
+      return (
+        <>
+          <rect width="30" height="20" fill="#a51931" />
+          <rect y="3.33" width="30" height="13.34" fill="#f4f5f8" />
+          <rect y="6.67" width="30" height="6.66" fill="#2d2a4a" />
         </>
       );
     case 'ASIA':
