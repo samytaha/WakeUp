@@ -90,7 +90,10 @@ export interface HistoryEntry {
 }
 
 export interface AppData {
+  /** On-disk schema version (see src/main/data.ts for migrations). */
   version: 1;
+  /** App version that last wrote this file – a change triggers a pre-upgrade backup. */
+  appVersion?: string;
   reminders: Reminder[];
   tags: Tag[];
   settings: Settings;
@@ -100,9 +103,21 @@ export interface AppData {
   lastCheck: number;
 }
 
+export interface UpdateStatus {
+  state: 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error' | 'unsupported';
+  version?: string;
+  percent?: number;
+  error?: string;
+  checkedAt?: number;
+}
+
 /** What the renderer receives. */
 export interface AppState extends AppData {
   dataPath: string;
+  backupDir: string;
+  loadNote: string | null;
+  currentVersion: string;
+  update: UpdateStatus;
   shortcutError: string | null;
   platform: string;
 }
@@ -145,4 +160,7 @@ export interface DeskApi {
   loadSound(path: string, volume: number): Promise<string | null>;
   popupGet(key: string): Promise<PopupPayload | null>;
   popupAct(key: string, action: PopupAction): Promise<void>;
+  checkForUpdates(): Promise<void>;
+  installUpdate(): Promise<void>;
+  openBackups(): Promise<void>;
 }

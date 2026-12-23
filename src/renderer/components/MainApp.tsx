@@ -69,7 +69,7 @@ export function MainApp() {
           <img src="./icon.svg" alt="" width={20} height={20} />
           <span>WakeUp</span>
         </div>
-        <MarketClocks now={now} />
+        <span className="spacer" />
         <div className="titlebar-actions">
           {showing > 0 && (
             <button className="btn ghost sm" onClick={() => window.api.snoozeAll(state.settings.defaultSnooze)} title="Snooze every open popup">
@@ -100,6 +100,20 @@ export function MainApp() {
           </button>
         </div>
       </header>
+
+      <MarketClocks now={now} />
+
+      {state.update.state === 'ready' && (
+        <div className="banner update">
+          <span>
+            <b>WakeUp {state.update.version}</b> is downloaded and ready. Your reminders are kept – restart whenever convenient (it also installs
+            automatically next time you quit).
+          </span>
+          <button className="btn primary sm" onClick={() => window.api.installUpdate()}>
+            Restart &amp; update
+          </button>
+        </div>
+      )}
 
       <nav className="tabs">
         {tabs.map(([id, label, count]) => (

@@ -8,7 +8,7 @@ export const nodeTargets = [
   platform: 'node',
   format: 'cjs', // sandboxed preloads must be CommonJS
   target: 'node22',
-  external: ['electron'],
+  external: ['electron', 'electron-updater'], // updater loads its own files at runtime
   sourcemap: true,
   logLevel: 'warning',
 }));

@@ -1,7 +1,7 @@
 {
   "name": "wakeup",
   "productName": "WakeUp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "WakeUp – always-on desktop reminders for an Asia sales-trading desk",
   "main": "dist/main/main.js",
   "author": "WakeUp",
@@ -17,7 +17,8 @@
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac",
-    "dist:linux": "npm run build && electron-builder --linux"
+    "dist:linux": "npm run build && electron-builder --linux",
+    "release": "npm run build && electron-builder --publish always"
   },
   "build": {
     "appId": "com.wakeup.app",
@@ -40,11 +41,14 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "WakeUp-Setup-${version}.${ext}"
     },
     "mac": {
       "target": [
-        "dmg"
+        "dmg",
+        "zip"
       ],
       "icon": "assets/icon.png",
       "category": "public.app-category.productivity"
@@ -55,6 +59,17 @@
       ],
       "icon": "assets/icon.png",
       "category": "Office"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "samytaha",
+        "repo": "WakeUp",
+        "releaseType": "draft"
+      }
+    ],
+    "portable": {
+      "artifactName": "WakeUp-Portable-${version}.${ext}"
     }
   },
   "devDependencies": {
@@ -70,5 +85,12 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/samytaha/WakeUp.git"
   }
 }

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { newId } from '../shared/defaults';
 import type { AppData, Reminder, SoundFile, Tag } from '../shared/types';
-import { sanitizeReminder, sanitizeTag } from './store';
+import { sanitizeReminder, sanitizeTag } from './data';
 
 const MIME: Record<string, string> = {
   '.wav': 'audio/wav',

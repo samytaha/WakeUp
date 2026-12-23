@@ -1,10 +1,23 @@
 import { useState } from 'react';
 import { newId, SNOOZE_CHOICES } from '../../shared/defaults';
-import type { AppState, Settings, Tag } from '../../shared/types';
-import { zoneLabel } from '../lib/format';
+import type { AppState, Settings, Tag, UpdateStatus } from '../../shared/types';
+import { dayLabel, fmtTime, zoneLabel } from '../lib/format';
 import { playBuiltin } from '../lib/sound';
 import { Flag } from './Flag';
 import { Chips, Toggle } from './ui';
+
+function updateText(u: UpdateStatus): string {
+  const when = u.checkedAt ? ` (checked ${dayLabel(u.checkedAt, Date.now()).toLowerCase()} ${fmtTime(u.checkedAt)})` : '';
+  switch (u.state) {
+    case 'checking': return 'Checking for updates…';
+    case 'none': return `You have the latest version${when}.`;
+    case 'downloading': return `Downloading ${u.version ?? 'update'}… ${u.percent ?? 0}%`;
+    case 'ready': return `Version ${u.version} is ready to install.`;
+    case 'error': return `Couldn't check for updates: ${u.error}${when}`;
+    case 'unsupported': return u.error ?? 'Automatic updates are not available for this build.';
+    default: return 'Checks automatically a few minutes after start-up, then every 6 hours.';
+  }
+}
 
 const ZONES: string[] = (Intl as any).supportedValuesOf?.('timeZone') ?? [];
 
@@ -32,6 +45,44 @@ export function SettingsView({ state }: { state: AppState }) {
 
   return (
     <div className="settings">
+      <section className="card">
+        <h3>Updates &amp; backups</h3>
+        {state.loadNote && <p className="notice">{state.loadNote}</p>}
+        <div className="setting">
+          <div>
+            <b>WakeUp {state.currentVersion}</b>
+            <p>{updateText(state.update)}</p>
+            <p>Updates never touch your reminders, tags, sounds or history – they live in your user data folder, and a backup is saved automatically before a new version first opens them.</p>
+          </div>
+          <span className="field-row">
+            {state.update.state === 'ready' ? (
+              <button className="btn primary sm" onClick={() => window.api.installUpdate()}>
+                Restart &amp; update
+              </button>
+            ) : (
+              <button
+                className="btn ghost sm"
+                disabled={['unsupported', 'checking', 'downloading'].includes(state.update.state)}
+                onClick={() => window.api.checkForUpdates()}
+              >
+                Check now
+              </button>
+            )}
+          </span>
+        </div>
+        <div className="setting">
+          <div>
+            <b>Backups</b>
+            <p>
+              Saves a fresh backup now and opens the folder (last 10 kept): <code>{state.backupDir}</code>
+            </p>
+          </div>
+          <button className="btn ghost sm" onClick={() => window.api.openBackups()}>
+            Back up &amp; open folder
+          </button>
+        </div>
+      </section>
+
       <section className="card">
         <h3>Reminders</h3>
         <div className="setting">

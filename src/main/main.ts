@@ -1,9 +1,10 @@
 // Electron entry: single instance, tray, global shortcut, IPC wiring, sleep/wake handling.
-import { app, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, Tray } from 'electron';
+import { app, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, shell, Tray } from 'electron';
 import type { AppState, PopupAction, Reminder, Settings, Tag } from '../shared/types';
 import { nextUp, Scheduler } from './scheduler';
 import { sanitizeReminder, Store } from './store';
 import * as sys from './system';
+import { Updater } from './updater';
 import { iconPath, MainWindow, PopupManager } from './windows';
 
 // Popups must be able to play sound without a click first.
@@ -34,8 +35,21 @@ function boot() {
   });
   const scheduler = new Scheduler(store, () => popups.sync(store.data));
 
-  const state = (): AppState => ({ ...store.data, dataPath: store.file, shortcutError, platform: process.platform });
+  const state = (): AppState => ({
+    ...store.data,
+    dataPath: store.file,
+    backupDir: store.backupDir,
+    loadNote: store.loadNote,
+    currentVersion: app.getVersion(),
+    update: updater.status,
+    shortcutError,
+    platform: process.platform,
+  });
   const broadcast = () => mainWindow.send('state', state());
+  const updater = new Updater(() => {
+    broadcast();
+    refreshTray();
+  });
 
   // ---- Tray -------------------------------------------------------------
   const tray = new Tray(nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 }));
@@ -68,6 +82,9 @@ function boot() {
           submenu: [5, 10, 15, 30].map((m) => ({ label: `${m} minutes`, click: () => scheduler.snoozeAll(m) })),
         },
         { type: 'separator' },
+        ...(updater.status.state === 'ready'
+          ? [{ label: `Restart to update to v${updater.status.version}`, click: () => updater.install() }, { type: 'separator' as const }]
+          : []),
         { label: 'Quit', click: () => app.quit() },
       ]),
     );
@@ -177,6 +194,12 @@ function boot() {
     return { pending, reminder, tag: store.data.tags.find((t) => t.id === reminder.tagId), settings: store.data.settings };
   });
   handle('popup:act', (key: string, action: PopupAction) => scheduler.act(key, action));
+  handle('update:check', () => updater.check());
+  handle('update:install', () => updater.install());
+  handle('backups:open', () => {
+    store.backup('manual');
+    void shell.openPath(store.backupDir);
+  });
 
   // ---- Lifecycle --------------------------------------------------------
   const startHidden =
@@ -187,6 +210,7 @@ function boot() {
   registerShortcut();
   refreshTray();
   scheduler.start();
+  updater.start();
   popups.sync(store.data); // restore popups that were open when the app last quit
   setInterval(refreshTray, 30_000);
 

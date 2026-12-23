@@ -31,6 +31,9 @@ const api: DeskApi = {
   loadSound: invoke('sound:load') as DeskApi['loadSound'],
   popupGet: invoke('popup:get') as DeskApi['popupGet'],
   popupAct: invoke('popup:act') as DeskApi['popupAct'],
+  checkForUpdates: invoke('update:check') as DeskApi['checkForUpdates'],
+  installUpdate: invoke('update:install') as DeskApi['installUpdate'],
+  openBackups: invoke('backups:open') as DeskApi['openBackups'],
 };
 
 contextBridge.exposeInMainWorld('api', api);

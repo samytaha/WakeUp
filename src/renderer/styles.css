@@ -93,15 +93,17 @@ body[data-platform=win32] .titlebar { padding-right: 150px; }
 body[data-platform=darwin] .titlebar { padding-left: 80px; }
 .titlebar button, .titlebar select { -webkit-app-region: no-drag; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .02em; }
-.clocks { display: flex; gap: 12px; flex: 1; justify-content: center; overflow: hidden; }
-.clock { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.clockbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 6px 20px;
+  background: var(--panel); border-bottom: 1px solid var(--border); flex: none;
+}
+.clock { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+.clock-day { color: var(--accent); font-size: 9.5px; font-weight: 700; margin-left: -2px; }
 .clock-city { color: var(--muted); font-weight: 600; font-size: 11px; }
 .clock.local { border-left: 1px solid var(--border-2); padding-left: 12px; }
 .clock.local .clock-time { color: var(--accent); }
 .titlebar-actions { display: flex; gap: 8px; align-items: center; }
 .mute-select { appearance: none; padding-right: 11px; }
-@media (max-width: 1100px) { .clock:nth-child(n+4):not(.local) { display: none; } }
-@media (max-width: 960px) { .clock:nth-child(n+2):not(.local) { display: none; } }
 
 .tabs { display: flex; gap: 2px; padding: 8px 16px 0; border-bottom: 1px solid var(--border); flex: none; }
 .tab { border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; display: flex; gap: 7px; align-items: center; }
@@ -160,6 +162,9 @@ body[data-platform=darwin] .titlebar { padding-left: 80px; }
 .next { text-align: right; font-size: 12.5px; }
 .row-actions { display: flex; gap: 2px; opacity: .5; transition: opacity .12s; }
 .reminder:hover .row-actions { opacity: 1; }
+
+.banner { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 9px 20px; flex: none; }
+.banner.update { background: rgba(34,197,94,.1); border-bottom: 1px solid rgba(34,197,94,.35); color: #bbf7d0; }
 
 /* settings */
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 18px 14px; }

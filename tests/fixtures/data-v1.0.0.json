@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "reminders": [
+    {
+      "id": "ex-cny-fix",
+      "title": "PBOC USD/CNY fixing – send to clients",
+      "notes": "",
+      "times": [
+        "09:15"
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timezone": "Asia/Shanghai",
+      "tagId": "cn",
+      "urgency": "high",
+      "sound": {
+        "enabled": true,
+        "source": "custom",
+        "builtin": "alarm",
+        "file": "C:\\\\Users\\\\trader\\\\AppData\\\\Roaming\\\\Asia Desk Reminder\\\\sounds\\\\ab12-gong.wav",
+        "fileName": "gong"
+      },
+      "snoozeMinutes": 10,
+      "enabled": true,
+      "createdAt": 1797800000000
+    },
+    {
+      "id": "u-1",
+      "title": "Call client XYZ – offer AUD/USD",
+      "times": [
+        "10:30",
+        "14:00"
+      ],
+      "days": [
+        1,
+        3,
+        5
+      ],
+      "timezone": "local",
+      "tagId": "c-phil",
+      "urgency": "medium",
+      "sound": {
+        "enabled": false,
+        "source": "builtin",
+        "builtin": "bell"
+      },
+      "snoozeMinutes": 15,
+      "enabled": false,
+      "createdAt": 1797800000000
+    }
+  ],
+  "tags": [
+    {
+      "id": "jp",
+      "label": "jp",
+      "flag": "JP",
+      "builtin": true
+    },
+    {
+      "id": "kr",
+      "label": "kr",
+      "flag": "KR",
+      "builtin": true
+    },
+    {
+      "id": "cn",
+      "label": "cn",
+      "flag": "CN",
+      "builtin": true
+    },
+    {
+      "id": "hk",
+      "label": "hk",
+      "flag": "HK",
+      "builtin": true
+    },
+    {
+      "id": "tw",
+      "label": "tw",
+      "flag": "TW",
+      "builtin": true
+    },
+    {
+      "id": "sg",
+      "label": "sg",
+      "flag": "SG",
+      "builtin": true
+    },
+    {
+      "id": "au",
+      "label": "au",
+      "flag": "AU",
+      "builtin": true
+    },
+    {
+      "id": "in",
+      "label": "in",
+      "flag": "IN",
+      "builtin": true
+    },
+    {
+      "id": "asia",
+      "label": "asia",
+      "flag": "ASIA",
+      "builtin": true
+    },
+    {
+      "id": "c-phil",
+      "label": "Philippines",
+      "flag": null,
+      "code": "PH",
+      "color": "#0038a8",
+      "timezone": "Asia/Manila",
+      "builtin": false
+    }
+  ],
+  "settings": {
+    "defaultSnooze": 10,
+    "autoStart": true,
+    "startHidden": true,
+    "catchUpMinutes": 120,
+    "volume": 0.4,
+    "globalShortcut": "CommandOrControl+Shift+K",
+    "trayHintShown": true
+  },
+  "history": [
+    {
+      "id": "h1",
+      "key": "ex-cny-fix|1797830100000",
+      "reminderId": "ex-cny-fix",
+      "title": "PBOC",
+      "tagId": "cn",
+      "urgency": "high",
+      "scheduledFor": 1797830100000,
+      "at": 1797830160000,
+      "outcome": "done"
+    }
+  ],
+  "pending": [
+    {
+      "key": "u-1|1797839400000",
+      "reminderId": "u-1",
+      "scheduledFor": 1797839400000,
+      "dueAt": 1797840000000,
+      "state": "snoozed",
+      "snoozeCount": 1
+    }
+  ],
+  "mutedUntil": null,
+  "lastCheck": 1797839460000
+}
