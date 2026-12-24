@@ -1,7 +1,7 @@
 {
   "name": "wakeup",
   "productName": "WakeUp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "WakeUp – always-on desktop reminders for an Asia sales-trading desk",
   "main": "dist/main/main.js",
   "author": "WakeUp",

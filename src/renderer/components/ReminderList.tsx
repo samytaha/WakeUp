@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { nextOccurrence } from '../../shared/schedule';
+import { isFinished, isOnce, nextOccurrence } from '../../shared/schedule';
 import type { AppState, Reminder } from '../../shared/types';
-import { dayLabel, daysSummary, fmtRelative, fmtTime, isLocalZone, zoneLabel } from '../lib/format';
+import { dayLabel, daysSummary, fmtDate, fmtRelative, fmtTime, isLocalZone, zoneLabel } from '../lib/format';
 import { Flag } from './Flag';
 import { Empty, Toggle, UrgencyPill } from './ui';
 
@@ -52,7 +52,7 @@ export function ReminderList({ state, now, onEdit, onDuplicate, onNew }: Props) 
       ) : (
         <ul className="reminders">
           {rows.map(({ r, next }) => (
-            <li key={r.id} className={`reminder u-${r.urgency} ${r.enabled ? '' : 'disabled'}`} onClick={() => onEdit(r)}>
+            <li key={r.id} className={`reminder u-${r.urgency} ${r.enabled && !isFinished(r, now) ? '' : 'disabled'}`} onClick={() => onEdit(r)}>
               <Toggle checked={r.enabled} onChange={(v) => window.api.setEnabled(r.id, v)} label={r.enabled ? 'Disable' : 'Enable'} />
               <Flag tag={tagOf(r.tagId)} size={24} />
               <div className="reminder-body">
@@ -65,7 +65,7 @@ export function ReminderList({ state, now, onEdit, onDuplicate, onNew }: Props) 
                       {t}
                     </span>
                   ))}
-                  <span>{daysSummary(r.days)}</span>
+                  <span>{isOnce(r) ? `Once · ${fmtDate(r.date, now)}` : daysSummary(r.days)}</span>
                   {!isLocalZone(r.timezone) && <span className="muted">({zoneLabel(r.timezone)} time)</span>}
                   {r.sound.enabled ? <span title="Sound on">🔊</span> : <span title="Silent">🔇</span>}
                 </div>
@@ -80,7 +80,7 @@ export function ReminderList({ state, now, onEdit, onDuplicate, onNew }: Props) 
                     <div className="muted">{fmtRelative(next, now)}</div>
                   </>
                 ) : (
-                  <div className="muted">{r.enabled ? 'No days set' : 'Off'}</div>
+                  <div className="muted">{isFinished(r, now) ? 'Fired' : r.enabled ? 'No days set' : 'Off'}</div>
                 )}
               </div>
               <div className="row-actions" onClick={(e) => e.stopPropagation()}>

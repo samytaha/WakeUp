@@ -45,6 +45,15 @@ export function daysSummary(days: number[]): string {
   return WEEK_ORDER.filter((d) => s.has(d)).map(dayShort).join(', ');
 }
 
+/** "YYYY-MM-DD" → "Thu 24 Dec" (year added when it isn't the current one). */
+export function fmtDate(ymd: string | undefined, now = Date.now()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd ?? '');
+  if (!m) return 'No date';
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const sameYear = d.getFullYear() === new Date(now).getFullYear();
+  return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
+}
+
 export function zoneLabel(tz: string): string {
   if (!tz || tz === 'local') return 'Local';
   return ZONE_LABELS[tz] ?? tz.split('/').pop()!.replace(/_/g, ' ');

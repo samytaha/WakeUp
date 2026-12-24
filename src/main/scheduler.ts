@@ -1,7 +1,7 @@
 // Wall-clock scheduler. Every tick compares "now" with the last checked instant and fires every
 // occurrence in between, so sleep/hibernate, timer drift and clock changes never lose a reminder.
 import { newId } from '../shared/defaults';
-import { occurrenceKey, occurrencesBetween } from '../shared/schedule';
+import { nextOccurrence, occurrenceKey, occurrencesBetween } from '../shared/schedule';
 import type { AppData, HistoryEntry, Pending, PopupAction, Reminder } from '../shared/types';
 import type { Store } from './store';
 
@@ -125,8 +125,7 @@ function historyEntry(r: Reminder, key: string, scheduledFor: number, at: number
 export function nextUp(d: AppData, now = Date.now()): { reminder: Reminder; at: number } | null {
   let best: { reminder: Reminder; at: number } | null = null;
   for (const r of d.reminders) {
-    if (!r.enabled) continue;
-    const t = occurrencesBetween(r, now, now + 8 * 86_400_000)[0];
+    const t = nextOccurrence(r, now);
     if (t != null && (!best || t < best.at)) best = { reminder: r, at: t };
   }
   return best;

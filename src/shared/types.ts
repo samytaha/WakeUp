@@ -23,8 +23,12 @@ export interface Reminder {
   notes?: string;
   /** "HH:MM" 24h, one or more per day. */
   times: string[];
-  /** 0 = Sunday … 6 = Saturday, evaluated in `timezone`. */
+  /** 0 = Sunday … 6 = Saturday, evaluated in `timezone`. Ignored for one-off reminders. */
   days: number[];
+  /** 'weekly' (default; missing on data written before 1.2) repeats on `days`; 'once' fires on `date` only. */
+  repeat?: 'weekly' | 'once';
+  /** "YYYY-MM-DD" in `timezone`, used when repeat === 'once'. */
+  date?: string;
   /** 'local' or an IANA zone (e.g. "Asia/Tokyo") – lets "Tokyo open 09:00 JST" stay correct wherever the desk sits. */
   timezone: string;
   tagId: string;

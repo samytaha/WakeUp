@@ -1,6 +1,7 @@
 // Pure data handling (no Electron): validation, normalisation and schema migrations.
 // Everything here runs on every launch, so an upgraded app always reads data written by an older one.
 import { BUILTIN_TAGS, DEFAULT_SETTINGS, defaultData } from '../shared/defaults';
+import { parseDate } from '../shared/schedule';
 import type { AppData, Reminder, Tag } from '../shared/types';
 
 /**
@@ -27,6 +28,8 @@ export function sanitizeReminder(r: any): Reminder | null {
     notes: typeof r.notes === 'string' ? r.notes.slice(0, 2000) : '',
     times,
     days,
+    repeat: r.repeat === 'once' && parseDate(r.date) ? 'once' : 'weekly',
+    ...(r.repeat === 'once' && parseDate(r.date) ? { date: r.date } : {}),
     timezone: typeof r.timezone === 'string' ? r.timezone : 'local',
     tagId: typeof r.tagId === 'string' ? r.tagId : 'asia',
     urgency: ['low', 'medium', 'high'].includes(r.urgency) ? r.urgency : 'medium',

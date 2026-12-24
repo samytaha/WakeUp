@@ -3,6 +3,7 @@
 A lightweight, always-on desktop reminder app for a sales trader covering Asian markets. It lives in the system tray, and when a reminder is due it shows an **always-on-top popup in front of every other application**. The popup stays until you press **Done** or **Snooze**.
 
 - **Reminders**: action text, optional notes, several times a day, weekday selection, enable/disable toggle, test-fire.
+- **One-off reminders**: switch Repeat to *One-off* and pick a date (and one or more times), or use the *in 15m / 30m / 1h* quick buttons for ad-hoc call-backs. A one-off fires once, then shows as *Fired* (dimmed) in the list; edit its date to reuse it.
 - **Market time zones**: a reminder can be pinned to the market's own clock (e.g. *09:00 Tokyo*), so it stays correct wherever you sit and through Sydney's daylight-saving changes.
 - **Urgency**: Low (teal), Medium (amber), Critical (red). A Critical popup pulses and replays its sound until you act on it.
 - **Market tags with flags**: Japan, Korea, China, Hong Kong, Taiwan, Singapore, Australia, India, New Zealand, Malaysia, Indonesia, Thailand and Asia/Multi. You can add your own tags (code badge, colour or emoji, optional time zone). Flags are drawn as SVG because Windows doesn't render flag emoji.

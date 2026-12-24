@@ -46,6 +46,7 @@ export function blankReminder(settings: Settings, tagId = 'asia'): Reminder {
     notes: '',
     times: ['09:00'],
     days: [1, 2, 3, 4, 5],
+    repeat: 'weekly',
     timezone: 'local',
     tagId,
     urgency: 'medium',

@@ -83,10 +83,33 @@ export function occurrenceKey(reminderId: string, at: number): string {
   return `${reminderId}|${at}`;
 }
 
+export function parseDate(ymd: string | undefined): [number, number, number] | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd ?? '');
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  return check.getUTCMonth() === mo - 1 && check.getUTCDate() === d ? [y, mo, d] : null;
+}
+
+export const isOnce = (r: Pick<Reminder, 'repeat'>) => r.repeat === 'once';
+
+type Schedulable = Pick<Reminder, 'times' | 'days' | 'timezone' | 'repeat' | 'date'>;
+
 /** All trigger instants of `r` in the half-open window (from, to]. Ignores `enabled`. */
-export function occurrencesBetween(r: Pick<Reminder, 'times' | 'days' | 'timezone'>, from: number, to: number): number[] {
-  if (to <= from || !r.times.length || !r.days.length) return [];
+export function occurrencesBetween(r: Schedulable, from: number, to: number): number[] {
+  if (to <= from || !r.times.length) return [];
   const tz = resolveZone(r.timezone);
+  if (isOnce(r)) {
+    const date = parseDate(r.date);
+    if (!date) return [];
+    const at = r.times
+      .map(parseTime)
+      .filter((t): t is [number, number] => !!t)
+      .map(([h, mi]) => zonedToEpoch(date[0], date[1], date[2], h, mi, tz))
+      .filter((t) => t > from && t <= to);
+    return [...new Set(at)].sort((a, b) => a - b);
+  }
+  if (!r.days.length) return [];
   const start = zonedParts(from, tz);
   const end = zonedParts(to, tz);
   const startDay = Date.UTC(start.year, start.month - 1, start.day);
@@ -107,7 +130,19 @@ export function occurrencesBetween(r: Pick<Reminder, 'times' | 'days' | 'timezon
 /** Next trigger strictly after `after`, or null if the reminder never fires. */
 export function nextOccurrence(r: Reminder, after: number): number | null {
   if (!r.enabled) return null;
-  return occurrencesBetween(r, after, after + 8 * DAY_MS)[0] ?? null;
+  return occurrencesBetween(r, after, isOnce(r) ? Number.MAX_SAFE_INTEGER : after + 8 * DAY_MS)[0] ?? null;
+}
+
+/** A one-off reminder whose every time is in the past. */
+export function isFinished(r: Reminder, now: number): boolean {
+  return isOnce(r) && occurrencesBetween(r, now, Number.MAX_SAFE_INTEGER).length === 0;
+}
+
+/** Today's date ("YYYY-MM-DD") and time ("HH:MM") in `tz`, `offsetMs` from `now`. */
+export function zonedDateTime(now: number, tz: string | undefined, offsetMs = 0): { date: string; time: string } {
+  const p = zonedParts(now + offsetMs, resolveZone(tz));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return { date: `${p.year}-${pad(p.month)}-${pad(p.day)}`, time: `${pad(p.hour)}:${pad(p.minute)}` };
 }
 
 export function startOfLocalDay(ms: number): number {

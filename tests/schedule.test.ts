@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextOccurrence, occurrencesBetween, zonedToEpoch } from '../src/shared/schedule';
+import { isFinished, nextOccurrence, occurrencesBetween, zonedToEpoch } from '../src/shared/schedule';
 import { blankReminder, DEFAULT_SETTINGS } from '../src/shared/defaults';
 
 const iso = (ms: number | null) => (ms == null ? null : new Date(ms).toISOString());
@@ -50,5 +50,27 @@ describe('new markets', () => {
     expect(iso(zonedToEpoch(2026, 12, 23, 9, 0, 'Asia/Jakarta'))).toBe('2026-12-23T02:00:00.000Z');
     expect(iso(zonedToEpoch(2026, 12, 23, 9, 30, 'Asia/Bangkok'))).toBe('2026-12-23T02:30:00.000Z');
     expect(iso(zonedToEpoch(2026, 12, 23, 9, 0, 'Asia/Kuala_Lumpur'))).toBe('2026-12-23T01:00:00.000Z');
+  });
+});
+
+describe('one-off reminders', () => {
+  const once = { times: ['09:00', '14:30'], days: [], timezone: 'Asia/Tokyo', repeat: 'once' as const, date: '2027-01-05' };
+
+  it('fires only on its date, in its zone, ignoring days', () => {
+    const from = Date.parse('2027-01-01T00:00:00Z');
+    const to = Date.parse('2027-01-31T00:00:00Z');
+    expect(occurrencesBetween(once, from, to).map(iso)).toEqual(['2027-01-05T00:00:00.000Z', '2027-01-05T05:30:00.000Z']);
+  });
+
+  it('nextOccurrence finds a date far ahead, then nothing once past', () => {
+    const r = { ...blankReminder(DEFAULT_SETTINGS), ...once };
+    expect(iso(nextOccurrence(r, Date.parse('2026-06-01T00:00:00Z')))).toBe('2027-01-05T00:00:00.000Z');
+    expect(nextOccurrence(r, Date.parse('2027-01-05T06:00:00Z'))).toBeNull();
+    expect(isFinished(r, Date.parse('2027-01-05T06:00:00Z'))).toBe(true);
+    expect(isFinished(r, Date.parse('2027-01-05T01:00:00Z'))).toBe(false);
+  });
+
+  it('rejects invalid dates', () => {
+    expect(occurrencesBetween({ ...once, date: '2027-02-30' }, 0, Number.MAX_SAFE_INTEGER)).toEqual([]);
   });
 });

@@ -60,7 +60,7 @@ code, kbd { font-family: var(--mono); font-size: 12px; background: var(--panel-2
 .btn.link { border: 0; background: none; color: #7dd3fc; padding: 0 4px; }
 .icon-btn { border: 0; background: none; cursor: pointer; padding: 4px 7px; border-radius: 6px; color: var(--muted); font-size: 13px; }
 .icon-btn:hover { background: var(--panel-2); color: var(--text); }
-input:not([type]), input[type=text], input[type=number], input[type=time], textarea, select, .search {
+input:not([type]), input[type=text], input[type=number], input[type=time], input[type=date], textarea, select, .search {
   background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 7px 10px; outline: none;
 }
 input:focus, textarea:focus, select:focus, button:focus-visible { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 2px rgba(59,130,246,.25); }
@@ -206,6 +206,9 @@ body[data-platform=darwin] .titlebar { padding-left: 80px; }
 .day { width: 46px; padding: 6px 0; border-radius: 8px; border: 1px solid var(--border-2); background: transparent; cursor: pointer; }
 .day.active { background: #1e3a5f; border-color: #3b82f6; color: #dbeafe; }
 .day-presets { margin-left: 8px; }
+.repeat-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.repeat-row .day-presets { display: inline-flex; align-items: center; gap: 6px; }
+.date-input { width: 180px; color-scheme: dark; }
 .sound-config { display: flex; flex-direction: column; gap: 8px; }
 .sound-row { display: flex; gap: 6px; align-items: center; }
 .preview { background: var(--panel-2); border-radius: 8px; padding: 9px 12px; color: var(--muted); }
