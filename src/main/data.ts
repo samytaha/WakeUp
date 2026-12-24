@@ -1,6 +1,6 @@
 // Pure data handling (no Electron): validation, normalisation and schema migrations.
 // Everything here runs on every launch, so an upgraded app always reads data written by an older one.
-import { BUILTIN_TAGS, DEFAULT_SETTINGS, defaultData } from '../shared/defaults';
+import { BUILTIN_SOUND_IDS, BUILTIN_TAGS, DEFAULT_SETTINGS, defaultData } from '../shared/defaults';
 import { parseDate } from '../shared/schedule';
 import type { AppData, Reminder, Tag } from '../shared/types';
 
@@ -36,7 +36,7 @@ export function sanitizeReminder(r: any): Reminder | null {
     sound: {
       enabled: r.sound?.enabled !== false,
       source: ['builtin', 'system', 'custom'].includes(r.sound?.source) ? r.sound.source : 'builtin',
-      builtin: ['chime', 'bell', 'pulse', 'alarm'].includes(r.sound?.builtin) ? r.sound.builtin : 'bell',
+      builtin: BUILTIN_SOUND_IDS.includes(r.sound?.builtin) ? r.sound.builtin : 'bell',
       file: typeof r.sound?.file === 'string' ? r.sound.file : undefined,
       fileName: typeof r.sound?.fileName === 'string' ? r.sound.fileName : undefined,
     },

@@ -1,32 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { DEFAULT_SOUND_FOR, SNOOZE_CHOICES } from "../../shared/defaults";
-import {
-  isOnce,
-  localZone,
-  nextOccurrence,
-  parseDate,
-  parseTime,
-  zonedDateTime,
-} from "../../shared/schedule";
-import type {
-  AppState,
-  Reminder,
-  SoundFile,
-  Urgency,
-} from "../../shared/types";
-import {
-  dayLabel,
-  dayShort,
-  fmtRelative,
-  fmtTime,
-  fmtZoneTime,
-  isLocalZone,
-  WEEK_ORDER,
-  zoneLabel,
-} from "../lib/format";
-import { BUILTIN_SOUNDS, playReminderSound } from "../lib/sound";
-import { Flag } from "./Flag";
-import { Chips, Toggle, URGENCY_LABEL } from "./ui";
+import { useEffect, useMemo, useState } from 'react';
+import { DEFAULT_SOUND_FOR, SNOOZE_CHOICES } from '../../shared/defaults';
+import { isOnce, localZone, nextOccurrence, parseDate, parseTime, zonedDateTime } from '../../shared/schedule';
+import type { AppState, Reminder, SoundFile, Urgency } from '../../shared/types';
+import { dayLabel, dayShort, fmtRelative, fmtTime, fmtZoneTime, isLocalZone, WEEK_ORDER, zoneLabel } from '../lib/format';
+import { BUILTIN_SOUNDS, playReminderSound, SOUND_GROUPS } from '../lib/sound';
+import { Flag } from './Flag';
+import { Chips, Toggle, URGENCY_LABEL } from './ui';
 
 interface Props {
   initial: Reminder;
@@ -39,70 +18,58 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
   const [r, setR] = useState<Reminder>(initial);
   const [systemSounds, setSystemSounds] = useState<SoundFile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const set = (patch: Partial<Reminder>) =>
-    setR((prev) => ({ ...prev, ...patch }));
+  const set = (patch: Partial<Reminder>) => setR((prev) => ({ ...prev, ...patch }));
   const tag = state.tags.find((t) => t.id === r.tagId);
 
   useEffect(() => {
-    if (r.sound.source === "system" && !systemSounds)
-      void window.api.listSystemSounds().then(setSystemSounds);
+    if (r.sound.source === 'system' && !systemSounds) void window.api.listSystemSounds().then(setSystemSounds);
   }, [r.sound.source, systemSounds]);
 
   const save = async () => {
     const times = [...new Set(r.times.filter((t) => parseTime(t)))].sort();
-    if (!r.title.trim()) return setError("Give the reminder a title.");
-    if (!times.length) return setError("Add at least one time.");
+    if (!r.title.trim()) return setError('Give the reminder a title.');
+    if (!times.length) return setError('Add at least one time.');
     if (once) {
-      if (!parseDate(r.date)) return setError("Pick a date.");
-      if (r.enabled && !nextOccurrence({ ...r, times }, Date.now()))
-        return setError("That date and time have already passed.");
-    } else if (!r.days.length) return setError("Pick at least one day.");
-    if (r.sound.enabled && r.sound.source !== "builtin" && !r.sound.file)
-      return setError("Choose a sound file, or switch to a built-in sound.");
+      if (!parseDate(r.date)) return setError('Pick a date.');
+      if (r.enabled && !nextOccurrence({ ...r, times }, Date.now())) return setError('That date and time have already passed.');
+    } else if (!r.days.length) return setError('Pick at least one day.');
+    if (r.sound.enabled && r.sound.source !== 'builtin' && !r.sound.file) return setError('Choose a sound file, or switch to a built-in sound.');
     await window.api.saveReminder({ ...r, title: r.title.trim(), times });
     onClose();
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void save();
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void save();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   });
 
   const setUrgency = (u: Urgency) => {
-    const followDefault =
-      r.sound.source === "builtin" &&
-      r.sound.builtin === DEFAULT_SOUND_FOR[r.urgency];
+    const followDefault = r.sound.source === 'builtin' && r.sound.builtin === DEFAULT_SOUND_FOR[r.urgency];
     set({
       urgency: u,
-      sound: followDefault
-        ? { ...r.sound, builtin: DEFAULT_SOUND_FOR[u] }
-        : r.sound,
+      sound: followDefault ? { ...r.sound, builtin: DEFAULT_SOUND_FOR[u] } : r.sound,
     });
   };
 
   const once = isOnce(r);
-  const setRepeat = (repeat: "weekly" | "once") => {
-    if (repeat === "weekly") return set({ repeat });
+  const setRepeat = (repeat: 'weekly' | 'once') => {
+    if (repeat === 'weekly') return set({ repeat });
     // Default a new one-off to the first listed time today, or tomorrow if that has passed.
     const today = zonedDateTime(Date.now(), r.timezone);
-    const first = [...r.times].filter((t) => parseTime(t)).sort()[0] ?? "09:00";
+    const first = [...r.times].filter((t) => parseTime(t)).sort()[0] ?? '09:00';
     set({
       repeat,
-      date:
-        r.date ??
-        (first > today.time
-          ? today.date
-          : zonedDateTime(Date.now(), r.timezone, 86_400_000).date),
+      date: r.date ?? (first > today.time ? today.date : zonedDateTime(Date.now(), r.timezone, 86_400_000).date),
     });
   };
   /** One-off "in N minutes" from now, in the reminder's time zone. */
   const inMinutes = (n: number) => {
     const { date, time } = zonedDateTime(Date.now(), r.timezone, n * 60_000);
-    set({ repeat: "once", date, times: [time] });
+    set({ repeat: 'once', date, times: [time] });
   };
 
   const toggleDay = (d: number) =>
@@ -111,35 +78,21 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
     });
 
   const zoneOptions = useMemo(() => {
-    const zones = new Set<string>(["local"]);
+    const zones = new Set<string>(['local']);
     if (tag?.timezone) zones.add(tag.timezone);
     for (const t of state.tags) if (t.timezone) zones.add(t.timezone);
     if (r.timezone) zones.add(r.timezone);
     return [...zones];
   }, [state.tags, tag, r.timezone]);
 
-  const preview = nextOccurrence(
-    { ...r, enabled: true, times: r.times.filter((t) => parseTime(t)) },
-    Date.now(),
-  );
+  const preview = nextOccurrence({ ...r, enabled: true, times: r.times.filter((t) => parseTime(t)) }, Date.now());
 
   return (
-    <div
-      className="modal-backdrop"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className={`modal editor u-${r.urgency}`}
-        role="dialog"
-        aria-label={isNew ? "New reminder" : "Edit reminder"}
-      >
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`modal editor u-${r.urgency}`} role="dialog" aria-label={isNew ? 'New reminder' : 'Edit reminder'}>
         <header className="modal-head">
-          <h2>{isNew ? "New reminder" : "Edit reminder"}</h2>
-          <Toggle
-            checked={r.enabled}
-            onChange={(v) => set({ enabled: v })}
-            label="Enabled"
-          />
+          <h2>{isNew ? 'New reminder' : 'Edit reminder'}</h2>
+          <Toggle checked={r.enabled} onChange={(v) => set({ enabled: v })} label="Enabled" />
         </header>
 
         <div className="modal-body">
@@ -155,24 +108,14 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
           </label>
           <label className="field">
             <span>Notes</span>
-            <textarea
-              rows={2}
-              value={r.notes ?? ""}
-              placeholder="Optional detail shown on the popup"
-              onChange={(e) => set({ notes: e.target.value })}
-            />
+            <textarea rows={2} value={r.notes ?? ''} placeholder="Optional detail shown on the popup" onChange={(e) => set({ notes: e.target.value })} />
           </label>
 
           <div className="field">
             <span>Market</span>
             <div className="tag-grid">
               {state.tags.map((t) => (
-                <button
-                  type="button"
-                  key={t.id}
-                  className={`tag-option ${r.tagId === t.id ? "active" : ""}`}
-                  onClick={() => set({ tagId: t.id })}
-                >
+                <button type="button" key={t.id} className={`tag-option ${r.tagId === t.id ? 'active' : ''}`} onClick={() => set({ tagId: t.id })}>
                   <Flag tag={t} size={20} />
                   {t.label}
                 </button>
@@ -183,13 +126,8 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
           <div className="field">
             <span>Urgency</span>
             <div className="urgency-picker">
-              {(["low", "medium", "high"] as Urgency[]).map((u) => (
-                <button
-                  type="button"
-                  key={u}
-                  className={`urgency-option u-${u} ${r.urgency === u ? "active" : ""}`}
-                  onClick={() => setUrgency(u)}
-                >
+              {(['low', 'medium', 'high'] as Urgency[]).map((u) => (
+                <button type="button" key={u} className={`urgency-option u-${u} ${r.urgency === u ? 'active' : ''}`} onClick={() => setUrgency(u)}>
                   {URGENCY_LABEL[u]}
                 </button>
               ))}
@@ -200,20 +138,15 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
             <span>Repeat</span>
             <div className="repeat-row">
               <Chips
-                options={["weekly", "once"] as const}
-                value={once ? "once" : "weekly"}
+                options={['weekly', 'once'] as const}
+                value={once ? 'once' : 'weekly'}
                 onChange={setRepeat}
-                render={(v) => (v === "weekly" ? "Every week" : "One-off")}
+                render={(v) => (v === 'weekly' ? 'Every week' : 'One-off')}
               />
               <span className="day-presets">
                 <span className="muted">Quick one-off:</span>
                 {[15, 30, 60].map((n) => (
-                  <button
-                    type="button"
-                    key={n}
-                    className="btn link"
-                    onClick={() => inMinutes(n)}
-                  >
+                  <button type="button" key={n} className="btn link" onClick={() => inMinutes(n)}>
                     in {n < 60 ? `${n}m` : `${n / 60}h`}
                   </button>
                 ))}
@@ -223,7 +156,7 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
 
           <div className="grid-2">
             <div className="field">
-              <span>{once ? "Time(s)" : "Times"}</span>
+              <span>{once ? 'Time(s)' : 'Times'}</span>
               <div className="times">
                 {r.times.map((t, i) => (
                   <span key={i} className="time-input">
@@ -232,21 +165,12 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                       value={t}
                       onChange={(e) =>
                         set({
-                          times: r.times.map((x, j) =>
-                            j === i ? e.target.value : x,
-                          ),
+                          times: r.times.map((x, j) => (j === i ? e.target.value : x)),
                         })
                       }
                     />
                     {r.times.length > 1 && (
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        title="Remove time"
-                        onClick={() =>
-                          set({ times: r.times.filter((_, j) => j !== i) })
-                        }
-                      >
+                      <button type="button" className="icon-btn" title="Remove time" onClick={() => set({ times: r.times.filter((_, j) => j !== i) })}>
                         ×
                       </button>
                     )}
@@ -257,10 +181,7 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                   className="btn ghost xs"
                   onClick={() =>
                     set({
-                      times: [
-                        ...r.times,
-                        r.times[r.times.length - 1] ?? "09:00",
-                      ],
+                      times: [...r.times, r.times[r.times.length - 1] ?? '09:00'],
                     })
                   }
                 >
@@ -271,15 +192,10 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
 
             <label className="field">
               <span>Time zone</span>
-              <select
-                value={r.timezone}
-                onChange={(e) => set({ timezone: e.target.value })}
-              >
+              <select value={r.timezone} onChange={(e) => set({ timezone: e.target.value })}>
                 {zoneOptions.map((z) => (
                   <option key={z} value={z}>
-                    {z === "local"
-                      ? `My local time (${localZone()})`
-                      : `${zoneLabel(z)} market time (${z})`}
+                    {z === 'local' ? `My local time (${localZone()})` : `${zoneLabel(z)} market time (${z})`}
                   </option>
                 ))}
               </select>
@@ -292,7 +208,7 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
               <input
                 type="date"
                 className="date-input"
-                value={r.date ?? ""}
+                value={r.date ?? ''}
                 min={zonedDateTime(Date.now(), r.timezone).date}
                 onChange={(e) => set({ date: e.target.value })}
               />
@@ -302,28 +218,15 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
               <span>Days</span>
               <div className="days">
                 {WEEK_ORDER.map((d) => (
-                  <button
-                    type="button"
-                    key={d}
-                    className={`day ${r.days.includes(d) ? "active" : ""}`}
-                    onClick={() => toggleDay(d)}
-                  >
+                  <button type="button" key={d} className={`day ${r.days.includes(d) ? 'active' : ''}`} onClick={() => toggleDay(d)}>
                     {dayShort(d)}
                   </button>
                 ))}
                 <span className="day-presets">
-                  <button
-                    type="button"
-                    className="btn link"
-                    onClick={() => set({ days: [1, 2, 3, 4, 5] })}
-                  >
+                  <button type="button" className="btn link" onClick={() => set({ days: [1, 2, 3, 4, 5] })}>
                     Weekdays
                   </button>
-                  <button
-                    type="button"
-                    className="btn link"
-                    onClick={() => set({ days: [0, 1, 2, 3, 4, 5, 6] })}
-                  >
+                  <button type="button" className="btn link" onClick={() => set({ days: [0, 1, 2, 3, 4, 5, 6] })}>
                     Every day
                   </button>
                 </span>
@@ -334,27 +237,17 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
           <div className="grid-2">
             <div className="field">
               <span>Default snooze</span>
-              <Chips
-                options={SNOOZE_CHOICES}
-                value={r.snoozeMinutes}
-                onChange={(v) => set({ snoozeMinutes: v })}
-                render={(v) => `${v}m`}
-              />
+              <Chips options={SNOOZE_CHOICES} value={r.snoozeMinutes} onChange={(v) => set({ snoozeMinutes: v })} render={(v) => `${v}m`} />
             </div>
 
             <div className="field">
               <span className="field-row">
-                Sound{" "}
-                <Toggle
-                  checked={r.sound.enabled}
-                  onChange={(v) => set({ sound: { ...r.sound, enabled: v } })}
-                  label="Sound"
-                />
+                Sound <Toggle checked={r.sound.enabled} onChange={(v) => set({ sound: { ...r.sound, enabled: v } })} label="Sound" />
               </span>
               {r.sound.enabled && (
                 <div className="sound-config">
                   <Chips
-                    options={["builtin", "system", "custom"] as const}
+                    options={['builtin', 'system', 'custom'] as const}
                     value={r.sound.source}
                     onChange={(v) =>
                       set({
@@ -362,21 +255,20 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                           ...r.sound,
                           source: v,
                           file: v === r.sound.source ? r.sound.file : undefined,
-                          fileName:
-                            v === r.sound.source ? r.sound.fileName : undefined,
+                          fileName: v === r.sound.source ? r.sound.fileName : undefined,
                         },
                       })
                     }
                     render={(v) =>
                       ({
-                        builtin: "Built-in",
-                        system: "System",
-                        custom: "File…",
+                        builtin: 'Built-in',
+                        system: 'System',
+                        custom: 'File…',
                       })[v]
                     }
                   />
                   <div className="sound-row">
-                    {r.sound.source === "builtin" && (
+                    {r.sound.source === 'builtin' && (
                       <select
                         value={r.sound.builtin}
                         onChange={(e) =>
@@ -388,20 +280,22 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                           })
                         }
                       >
-                        {BUILTIN_SOUNDS.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.label}
-                          </option>
+                        {SOUND_GROUPS.map((g) => (
+                          <optgroup key={g} label={g}>
+                            {BUILTIN_SOUNDS.filter((s) => s.group === g).map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.label}
+                              </option>
+                            ))}
+                          </optgroup>
                         ))}
                       </select>
                     )}
-                    {r.sound.source === "system" && (
+                    {r.sound.source === 'system' && (
                       <select
-                        value={r.sound.file ?? ""}
+                        value={r.sound.file ?? ''}
                         onChange={(e) => {
-                          const f = systemSounds?.find(
-                            (s) => s.path === e.target.value,
-                          );
+                          const f = systemSounds?.find((s) => s.path === e.target.value);
                           set({
                             sound: {
                               ...r.sound,
@@ -411,11 +305,7 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                           });
                         }}
                       >
-                        <option value="">
-                          {systemSounds?.length === 0
-                            ? "No system sounds found"
-                            : "Choose…"}
-                        </option>
+                        <option value="">{systemSounds?.length === 0 ? 'No system sounds found' : 'Choose…'}</option>
                         {systemSounds?.map((s) => (
                           <option key={s.path} value={s.path}>
                             {s.name}
@@ -423,7 +313,7 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                         ))}
                       </select>
                     )}
-                    {r.sound.source === "custom" && (
+                    {r.sound.source === 'custom' && (
                       <button
                         type="button"
                         className="btn ghost sm"
@@ -439,20 +329,14 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
                             });
                         }}
                       >
-                        {r.sound.fileName ?? "Choose .wav / .mp3…"}
+                        {r.sound.fileName ?? 'Choose .wav / .mp3…'}
                       </button>
                     )}
                     <button
                       type="button"
                       className="icon-btn"
                       title="Preview sound"
-                      onClick={() =>
-                        playReminderSound(
-                          r.sound,
-                          state.settings.volume,
-                          r.urgency,
-                        )
-                      }
+                      onClick={() => playReminderSound(r.sound, state.settings.volume, r.urgency)}
                     >
                       ▶
                     </button>
@@ -465,23 +349,22 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
           <div className="preview">
             {preview ? (
               <>
-                Next:{" "}
+                Next:{' '}
                 <b>
                   {dayLabel(preview, Date.now())} {fmtTime(preview)}
-                </b>{" "}
+                </b>{' '}
                 your time ({fmtRelative(preview, Date.now())})
                 {!isLocalZone(r.timezone) && (
                   <>
-                    {" "}
-                    · {fmtZoneTime(preview, r.timezone)} in{" "}
-                    {zoneLabel(r.timezone)}
+                    {' '}
+                    · {fmtZoneTime(preview, r.timezone)} in {zoneLabel(r.timezone)}
                   </>
                 )}
               </>
             ) : once ? (
-              "This one-off has already fired."
+              'This one-off has already fired.'
             ) : (
-              "This reminder has no upcoming trigger."
+              'This reminder has no upcoming trigger.'
             )}
           </div>
           {error && <div className="error">{error}</div>}
@@ -499,11 +382,7 @@ export function ReminderEditor({ initial, isNew, state, onClose }: Props) {
               >
                 Delete
               </button>
-              <button
-                className="btn ghost"
-                onClick={() => window.api.testReminder(r.id)}
-                title="Show the saved version of this popup now"
-              >
+              <button className="btn ghost" onClick={() => window.api.testReminder(r.id)} title="Show the saved version of this popup now">
                 Test popup
               </button>
             </>

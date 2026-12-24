@@ -5,7 +5,13 @@ export type Urgency = 'low' | 'medium' | 'high';
 /** Built-in flag artwork available for tags (rendered as inline SVG – emoji flags don't render on Windows). */
 export type FlagCode = 'JP' | 'KR' | 'CN' | 'HK' | 'TW' | 'SG' | 'AU' | 'IN' | 'NZ' | 'MY' | 'ID' | 'TH' | 'ASIA';
 
-export type BuiltinSound = 'chime' | 'bell' | 'pulse' | 'alarm';
+export type BuiltinSound =
+  // gentle
+  | 'chime' | 'marimba' | 'glass' | 'harp' | 'droplet'
+  // attention
+  | 'bell' | 'dingdong' | 'pulse' | 'sonar' | 'phone' | 'knock' | 'gong'
+  // urgent
+  | 'alarm' | 'siren' | 'buzzer' | 'klaxon' | 'trill';
 
 export interface SoundSetting {
   enabled: boolean;

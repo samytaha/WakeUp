@@ -7,7 +7,7 @@ A lightweight, always-on desktop reminder app for a sales trader covering Asian 
 - **Market time zones**: a reminder can be pinned to the market's own clock (e.g. *09:00 Tokyo*), so it stays correct wherever you sit and through Sydney's daylight-saving changes.
 - **Urgency**: Low (teal), Medium (amber), Critical (red). A Critical popup pulses and replays its sound until you act on it.
 - **Market tags with flags**: Japan, Korea, China, Hong Kong, Taiwan, Singapore, Australia, India, New Zealand, Malaysia, Indonesia, Thailand and Asia/Multi. You can add your own tags (code badge, colour or emoji, optional time zone). Flags are drawn as SVG because Windows doesn't render flag emoji.
-- **Sound**: four built-in tones, any OS system sound, or your own short `.wav`/`.mp3`. There is a master volume setting.
+- **Sound**: 17 built-in synthesised sounds in three groups – *Gentle* (soft chime, marimba, glass tap, harp rise, water drop), *Attention* (desk bell, ding-dong, triple pulse, sonar ping, desk phone, door knock, gong) and *Urgent* (alarm, siren, buzzer, klaxon, rapid trill) – plus any OS system sound or your own short `.wav`/`.mp3`. Press ▶ in the editor to preview. There is a master volume setting.
 - **Snooze**: 5/10/15/30 min per reminder, plus custom snooze (5–60 min or any number). The global default is set in Settings.
 - **Today view**: next-up card, remaining reminders, snoozed/held items, and what happened earlier today.
 - **Tray**: shows the next reminder, Open, New reminder, Mute for 15/30/60/120 min, Snooze all open popups, and Quit. Closing the window only hides it.

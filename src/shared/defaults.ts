@@ -1,4 +1,4 @@
-import type { AppData, Reminder, Settings, SoundSetting, Tag, Urgency } from './types';
+import type { AppData, Reminder, Settings, BuiltinSound, SoundSetting, Tag, Urgency } from './types';
 
 export const BUILTIN_TAGS: Tag[] = [
   { id: 'jp', label: 'Japan', flag: 'JP', timezone: 'Asia/Tokyo', builtin: true },
@@ -28,6 +28,13 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const SNOOZE_CHOICES = [5, 10, 15, 30];
+
+/** Every synthesised sound id (kept in sync with BuiltinSound; used to validate stored/imported data). */
+export const BUILTIN_SOUND_IDS: readonly BuiltinSound[] = [
+  'chime', 'marimba', 'glass', 'harp', 'droplet',
+  'bell', 'dingdong', 'pulse', 'sonar', 'phone', 'knock', 'gong',
+  'alarm', 'siren', 'buzzer', 'klaxon', 'trill',
+];
 
 export const DEFAULT_SOUND_FOR: Record<Urgency, SoundSetting['builtin']> = {
   low: 'chime',
